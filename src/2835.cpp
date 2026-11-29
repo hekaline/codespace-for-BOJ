@@ -5,9 +5,8 @@ constexpr int TREE_SIZE = DAY_IN_SEC * 4 + 1;
 int n;
 
 struct Node {
-    int start, end; // 단위는 초
-    long long sum; // [start, end] 동안 시청된 초의 합
-    long long lazy; // 업데이트 미뤄진 인구 수
+    long long sum {0}; // [start, end] 동안 시청된 초의 합
+    long long lazy {0}; // 업데이트 미뤄진 인구 수
 } tree[TREE_SIZE];
 
 inline void FastIO()
@@ -18,6 +17,7 @@ inline void FastIO()
 
 void update_lazy(int start, int end, int node)
 {
+    if (start > end || tree[node].lazy == 0) return;
     tree[node].sum += (end - start + 1) * tree[node].lazy;
     
     if (start != end) {
@@ -68,7 +68,7 @@ void update_range(int start, int end, int left, int right, int node)
     // 완벽히 겹침
     if (left <= start && end <= right) {
         tree[node].lazy += 1;
-        update_lazy(left, right, node);
+        update_lazy(start, end, node);
         return;
     }
 
@@ -80,6 +80,7 @@ void update_range(int start, int end, int left, int right, int node)
 
     // right child
     update_range(mid + 1, end, left, right, node * 2 + 1);
+    tree[node].sum = tree[node * 2].sum + tree[node * 2 + 1].sum;
 }
 
 void update_range(int left, int right)
@@ -125,23 +126,45 @@ void Input()
     std::cin >> m;
     std::cin.ignore();
 
+    std::cout << std::fixed;
+    std::cout << std::setprecision(7); 
+
     for (int i = 0; i < m; ++i) {
         std::getline(std::cin, line);
         auto const [s, e] = ParseLine(line);
 
         long double ans;
-        if (s <= e) ans = static_cast<long double>(query(s, e)) / (e - s + 1);
-        else ans = (static_cast<long double>(query(s, DAY_IN_SEC - 1)) + static_cast<long double>(query(0, e))) / static_cast<long double>(e - s + 1);
+        if (s <= e) ans = static_cast<long double>(query(s, e)) / static_cast<long double>(e - s + 1);
+        else ans = (static_cast<long double>(query(s, DAY_IN_SEC - 1)) + static_cast<long double>(query(0, e))) /
+             static_cast<long double>(DAY_IN_SEC - s + e + 1);
         std::cout << ans << '\n';
     }
     
     // END OF QUERY
 }
 
+void Debug()
+{
+    int space = 1;
+    int print_cnt = 0;
+
+    std::cout << std::endl << std::endl;
+    std::cout << query(0, 0) << std::endl;
+    for (int i = 1; i < 10; ++i) {
+        std::cout << query(i, i) << ' ';
+        if (++print_cnt >= space) {
+            std::cout << std::endl;
+            print_cnt = 0;
+            space *= 2;
+        }
+    }
+}
+
 int main() 
 {
     FastIO();
     Input();
+    // Debug();
 }
 
 // grinding scores!! (lazyprop)
